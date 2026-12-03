@@ -88,13 +88,23 @@ def get_weight(args):
     return "50kg"
 
 def search_recipes(args):
-    """真检索:解析query,调C8混合检索,返回前3条"""
+    """真检索:解析query,调C8混合检索,返回带来源的完整段落"""
     try:
         query = json.loads(args).get("query", "")
         docs = _recipes.hybrid_search(query, top_k=3)
         if not docs:
             return "未找到相关菜谱"
-        return "\n\n".join(d.page_content[:300] for d in docs)
+        parts = []
+        for i, d in enumerate(docs, 1):
+            m = d.metadata
+            dish = m.get("dish_name", "未知菜谱")
+            section = m.get("二级标题", "")          # 该块讲的是哪部分(原料/计算...)
+            source = f"{dish}" + (f"-{section}" if section else "")
+            parts.append(
+                f"[菜谱{i} | {source} | 分类:{m.get('category','?')} | "
+                f"难度:{m.get('difficulty','?')}]\n{d.page_content[:800]}"
+            )
+        return "\n\n".join(parts)
     except Exception as e:
         return f"错误: 菜谱检索不可用 ({e})"
 
