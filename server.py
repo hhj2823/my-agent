@@ -171,8 +171,11 @@ TOOL_REGISTRY = {
 
 tools = [item["schema"] for item in TOOL_REGISTRY.values()]   
 
+HISTORY_LIMIT = 20   # 超过20条消息触发压缩
+
 def run_agent(question:str,session_id: str) -> str:
     messages = SESSIONS.setdefault(session_id, [])
+    compress_history(messages)  # 压缩历史对话
     messages.append({"role": "user", "content": question})   
     for j in range(10):
         message = send_messages(messages, tools=tools)
@@ -206,6 +209,57 @@ def run_agent(question:str,session_id: str) -> str:
             messages.append({"role": "assistant", "content": message.content})
             return message.content
     return "已达最大迭代次数,未能完成回答"
+
+def compress_history(messages):
+    if len(messages) <= HISTORY_LIMIT:
+        return                                    # ← 提前返回,比包一整层缩进干净
+
+    while messages and messages[0].get("role") in ("tool", "system") and \
+          messages[0].get("role") == "tool":
+        messages.pop(0)          # 开头是孤儿tool → 删
+    # 更通用:任何位置tool消息检查前一条是否为带tool_calls的assistant
+    cleaned = []
+    for m in messages:
+        if m.get("role") == "tool":
+            prev = cleaned[-1] if cleaned else None
+            if prev and prev.get("role") == "assistant" and prev.get("tool_calls"):
+                cleaned.append(m)          # 配对完整,保留
+            # 没配对 → 丢弃这条孤儿tool(它携带的信息已在后续回答中体现)
+        else:
+            # assistant若带tool_calls,下一条必须是tool——若上一条cleaned的assistant
+            # 带tool_calls但这条不是tool,说明中间断了,把该assistant的tool_calls字段清空
+            if cleaned and cleaned[-1].get("role") == "assistant" \
+               and cleaned[-1].get("tool_calls") and m.get("role") != "tool":
+                cleaned[-1] = {k: v for k, v in cleaned[-1].items() if k != "tool_calls"}
+            cleaned.append(m)
+    messages[:] = cleaned                  # 原地替换
+
+    old = messages[:-6]                       # 最老的部分
+    recent = messages[-6:]                        # 最近6条(原样保留)
+
+    # ── 切点安全校验:recent[0] 不能是 tool 消息(否则它前面配对的tool_calls被切走) ──
+    # 向前回退,直到切点落在 user 消息上(user 消息永远是安全的新对话起点)
+    while recent and recent[0].get("role") != "user":
+        recent.insert(0, old.pop())     # 把切点前移一条:从old尾取,插到recent头
+    if not old:                          # 全部退完了还没找到user(极端情况),放弃压缩
+        return
+
+    old_text = "\n".join(
+        f"[{m.get('role','?')}] {str(m.get('content',''))[:200]}"
+        for m in old
+    )
+    resp = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=[        
+            {"role": "system", "content": "你是对话摘要器。把对话历史压缩成要点摘要,保留:用户聊过的话题、提出的需求、做过的事。200字以内,只输出摘要。"},
+            {"role": "user", "content": old_text},
+        ],
+    )
+    summary = resp.choices[0].message.content
+    messages[:] = [                           # 原地替换(保留引用!)
+        {"role": "system", "content": f"此前对话摘要: {summary}"},
+        *recent                  # 最近6条原样保留
+    ]
 
 app = FastAPI()
 
