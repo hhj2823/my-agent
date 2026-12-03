@@ -6,10 +6,29 @@ from dotenv import load_dotenv
 import json
 load_dotenv()
 
+import requests
+
+#client 初始化
 client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
     base_url="https://api.deepseek.com",
 )
+
+# ── 菜谱知识库:服务启动时加载一次(C8的全套零件) ──
+import sys
+sys.path.insert(0, "/home/lby/all-in-rag/code/C8")
+import logging; logging.basicConfig(level=logging.ERROR)
+from rag_modules import DataPreparationModule, IndexConstructionModule, RetrievalOptimizationModule
+
+print("正在加载菜谱知识库(约30秒)...")
+_d = DataPreparationModule("/home/lby/all-in-rag/data/C8/cook")
+_d.load_documents()
+_chunks = _d.chunk_documents()
+_i = IndexConstructionModule("/home/lby/all-in-rag/models/bge-small-zh-v1.5")
+_vectorstore = _i.load_index() or _i.build_vector_index(_chunks)
+_recipes = RetrievalOptimizationModule(_vectorstore, _chunks)
+print(f"✅ 菜谱知识库就绪: {len(_chunks)}块")
+
 
 SESSIONS: dict[str, list] = {}
 
@@ -68,6 +87,17 @@ def get_weather(args):
 def get_weight(args):
     return "50kg"
 
+def search_recipes(args):
+    """真检索:解析query,调C8混合检索,返回前3条"""
+    try:
+        query = json.loads(args).get("query", "")
+        docs = _recipes.hybrid_search(query, top_k=3)
+        if not docs:
+            return "未找到相关菜谱"
+        return "\n\n".join(d.page_content[:300] for d in docs)
+    except Exception as e:
+        return f"错误: 菜谱检索不可用 ({e})"
+
 # ── 注册表:名字 → 函数 ──
 TOOL_REGISTRY = {
     "get_weather": {
@@ -109,6 +139,23 @@ TOOL_REGISTRY = {
             },
         },        
     },
+    },
+    "search_recipes": {
+        "func": search_recipes,
+        "schema": {
+            "type": "function",
+            "function": {
+                "name": "search_recipes",
+                "description": "在323道菜谱的知识库中检索。适用:用户问菜谱、做法、推荐菜、食材搭配。不适用:天气、体重等非菜谱问题。",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "检索关键词,如:简单家常菜 / 低脂减脂餐"}
+                    },
+                    "required": ["query"],
+                },
+            },
+        },
     },
 }
 
