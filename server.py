@@ -7,6 +7,10 @@ import json
 load_dotenv()
 
 import requests
+import json as _json
+
+import redis
+rdb = redis.Redis(host="localhost", port=6379, decode_responses=True)
 
 #client 初始化
 client = OpenAI(
@@ -31,6 +35,15 @@ print(f"✅ 菜谱知识库就绪: {len(_chunks)}块")
 
 
 SESSIONS: dict[str, list] = {}
+
+def load_session(session_id):
+    """从Redis读会话历史,读不到返回空列表"""
+    data = rdb.get(f"session:{session_id}")
+    return _json.loads(data) if data else []
+
+def save_session(session_id, messages):
+    """把会话历史写回Redis"""
+    rdb.set(f"session:{session_id}", _json.dumps(messages, ensure_ascii=False))
 
 # 定义一个函数，用于发送消息并获取模型的响应
 def send_messages(messages, tools=None):
@@ -174,7 +187,7 @@ tools = [item["schema"] for item in TOOL_REGISTRY.values()]
 HISTORY_LIMIT = 20   # 超过20条消息触发压缩
 
 def run_agent(question:str,session_id: str) -> str:
-    messages = SESSIONS.setdefault(session_id, [])
+    messages = load_session(session_id)
     compress_history(messages)  # 压缩历史对话
     messages.append({"role": "user", "content": question})   
     for j in range(10):
@@ -207,7 +220,9 @@ def run_agent(question:str,session_id: str) -> str:
             continue
         else:
             messages.append({"role": "assistant", "content": message.content})
+            save_session(session_id, messages)
             return message.content
+        save_session(session_id, messages)
     return "已达最大迭代次数,未能完成回答"
 
 def compress_history(messages):
@@ -286,4 +301,4 @@ def ask(req: AskRequest):               # 挂上这行,这个函数就从"普通
 
 @app.get("/sessions/{session_id}")
 def get_session(session_id: str):
-    return {"history": SESSIONS.get(session_id, [])}
+    return {"history": SESSIONS.get(session_id)}
