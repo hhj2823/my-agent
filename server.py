@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel          # ← C5 学的 Pydantic,这里用来定义请求格式
+from pydantic import BaseModel          # ← Pydantic用来定义请求格式
 from openai import OpenAI
 import os
 from dotenv import load_dotenv
@@ -18,7 +18,7 @@ client = OpenAI(
     base_url="https://api.deepseek.com",
 )
 
-# ── 菜谱知识库:服务启动时加载一次(C8的全套零件) ──
+# ── 菜谱知识库:服务启动时加载一次C8 ──
 import sys
 sys.path.insert(0, "/home/lby/all-in-rag/code/C8")
 import logging; logging.basicConfig(level=logging.ERROR)
@@ -301,4 +301,4 @@ def ask(req: AskRequest):               # 挂上这行,这个函数就从"普通
 
 @app.get("/sessions/{session_id}")
 def get_session(session_id: str):
-    return {"history": SESSIONS.get(session_id)}
+    return {"history": load_session(session_id)}

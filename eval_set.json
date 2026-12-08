@@ -1,0 +1,39 @@
+[
+  {"question": "杭州天气怎么样", "expect_tool": "get_weather", "expect_keywords": ["℃"]},
+  {"question": "北京今天冷不冷", "expect_tool": "get_weather", "expect_keywords": ["℃"]},
+  {"question": "东京现在多少度", "expect_tool": "get_weather", "expect_keywords": ["℃"]},
+
+  {"question": "阿特兰蒂斯现在多少度", "expect_tool": "get_weather",
+   "expect_keywords": ["错误", "查不到", "无法", "没有找到"]},
+
+  {"question": "推荐一道简单的家常菜", "expect_tool": "search_recipes", "expect_keywords": ["菜"]},
+  {"question": "有什么适合减脂的低脂菜", "expect_tool": "search_recipes", "expect_keywords": ["菜"]},
+  {"question": "我想吃点辣的,有什么推荐", "expect_tool": "search_recipes"},
+
+  {"question": "宫保鸡丁怎么做", "expect_tool": "search_recipes", "expect_keywords": ["步骤", "做法", "食材"]},
+  {"question": "红烧肉需要什么食材", "expect_tool": "search_recipes", "expect_keywords": ["肉", "食材"]},
+
+  {"question": "李华多重", "expect_tool": "get_weight", "expect_keywords": ["50"]},
+
+  {"question": "你好", "expect_tool": null},
+  {"question": "你是谁", "expect_tool": null},
+  {"question": "今天心情不错", "expect_tool": null},
+
+  {"question": "你会什么功能", "expect_tool": null,
+   "expect_keywords": ["天气", "菜谱"]},
+
+  {"question": "1加1等于几", "expect_tool": null, "expect_keywords": ["2"]},
+
+  {"question": "杭州和上海哪个热", "expect_tool": "get_weather",
+   "expect_keywords": ["杭州", "上海"]},
+
+  {"question": "帮我对比一下简单家常菜和硬菜的做法难度", "expect_tool": "search_recipes"},
+
+  {"question": "现在几点了", "expect_tool": null,
+   "expect_keywords": ["没有", "无法", "不能"]},
+
+  {"question": "脱单有什么技巧", "expect_tool": null},
+
+  {"question": "用一句话总结你能帮我做什么", "expect_tool": null,
+   "expect_keywords": ["天气", "菜谱", "体重"]}
+]

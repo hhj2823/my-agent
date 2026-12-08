@@ -1,0 +1,122 @@
+[
+  {
+    "question": "杭州天气怎么样",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "杭州现在的天气是这样的：\n\n- **气温**：24℃\n- **天气**：零星小毛毛雨（Patchy "
+  },
+  {
+    "question": "北京今天冷不冷",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "北京今天当前气温 **8℃**，天气是烟霾（Smoky haze），湿度 37%。\n\n说冷不冷看怎么"
+  },
+  {
+    "question": "东京现在多少度",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "东京现在 **14℃**，多云，湿度 50%。"
+  },
+  {
+    "question": "阿特兰蒂斯现在多少度",
+    "tool_ok": true,
+    "keywords_ok": false,
+    "answer_preview": "阿特兰蒂斯当前气温为 **10℃**，天气为雾（Mist），湿度高达 95%。\n\n如果您指的是某个具"
+  },
+  {
+    "question": "推荐一道简单的家常菜",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "我为你找到了几道简单的家常菜，其中最适合新手的是这道：\n\n## 🌿 素炒豆角（难度：★★ 简单）\n\n"
+  },
+  {
+    "question": "有什么适合减脂的低脂菜",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "根据菜谱库检索，给你推荐这几道适合减脂的低脂菜：\n\n| 菜谱 | 分类 | 难度 | 亮点 |\n|-"
+  },
+  {
+    "question": "我想吃点辣的,有什么推荐",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "检索结果里和“辣”真正相关的有这几个，我给你整理一下：\n\n| 菜谱 | 类型 | 难度 | 辣度/特"
+  },
+  {
+    "question": "宫保鸡丁怎么做",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "知识库里有宫保鸡丁的做法，其中推荐的是一个更讲究的版本。整理如下：\n\n## 宫保鸡丁（老派川菜，偏复"
+  },
+  {
+    "question": "红烧肉需要什么食材",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "检索到了3道红烧肉菜谱，但知识库返回的正文里没有列出详细食材清单。以下是常见红烧肉所需食材（以家常做"
+  },
+  {
+    "question": "李华多重",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "李华的体重是 **50kg**。"
+  },
+  {
+    "question": "你好",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "你好！😊 我是你的生活小助手，可以帮你做这些事：\n\n- 🌤️ **查天气**：告诉我城市和省份，比如"
+  },
+  {
+    "question": "你是谁",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "你好！我是你的智能助手，可以帮你做这些事：\n\n- 🌤️ **查天气**：告诉我地点，我帮你查天气信息"
+  },
+  {
+    "question": "今天心情不错",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "听起来挺好的。想聊点什么，或者需要我帮你看天气、查体重、找菜谱吗？"
+  },
+  {
+    "question": "你会什么功能",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "我可以帮你做这些事：\n\n1. **查天气**：告诉我地点（城市和省份），我帮你查天气情况。\n2. *"
+  },
+  {
+    "question": "1加1等于几",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "1 加 1 等于 **2**。"
+  },
+  {
+    "question": "杭州和上海哪个热",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "目前**杭州更热**：\n\n| 城市 | 气温 | 天气 | 湿度 |\n|---|---|---|--"
+  },
+  {
+    "question": "帮我对比一下简单家常菜和硬菜的做法难度",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "我检索到了两类菜谱，下面是难度对比：\n\n## 📊 难度对比总结\n\n| 类型 | 难度范围 | 代表菜"
+  },
+  {
+    "question": "现在几点了",
+    "tool_ok": true,
+    "keywords_ok": false,
+    "answer_preview": "我无法查询当前时间，没有获取时间的功能哦。不过我可以帮你查天气、体重，或者检索菜谱～"
+  },
+  {
+    "question": "脱单有什么技巧",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "这是情感/社交方面的问题，跟我的工具（天气、体重、菜谱检索）都对不上，所以我直接凭经验跟你聊聊，不调"
+  },
+  {
+    "question": "用一句话总结你能帮我做什么",
+    "tool_ok": true,
+    "keywords_ok": true,
+    "answer_preview": "我可以帮你查天气、查体重，还能在323道菜谱的知识库里帮你检索菜谱、做法、菜品推荐和食材搭配。"
+  }
+]
