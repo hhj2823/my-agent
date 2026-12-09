@@ -9,7 +9,7 @@ def validate_full_plan(answer, case):
     """行程结构规则校验(纯程序判断)"""
     issues = []
     days = case.get("days", 2)
-    found_days = re.findall(r"(?:##\s*Day\s*(\d+))|(?:第([一二三四五六七\d]+)天)", answer)
+    found_days = re.findall(r"##\s*(?:Day\s*(\d+)|第([一二三四五六七\d]+)天)", answer)
     nums = [int(a or b) if a else {"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7}.get(b,0)
         for a,b in found_days]
     nums = [n for n in nums if n >= 1]
@@ -19,7 +19,7 @@ def validate_full_plan(answer, case):
     if nums and nums != list(range(1, days+1)):
         issues.append(f"Day序号异常:{nums}")
     spots_text = answer.lower()
-    city_spots = {"南京": ["中山", "总统府", "夫子庙"], "成都": ["宽窄巷子", "熊猫", "武侯祠"],
+    city_spots = {"南京": ["中山", "总统府", "夫子庙"], "成都": ["宽窄巷子", "熊猫", "武侯祠", "文殊院", "春熙路", "锦里", "杜甫草堂", "玉林路", "太古里"],
                   "北京": ["故宫", "长城", "天安门"], "杭州": ["西湖"], "西安": ["兵马俑", "回民街"]}
     city = case.get("city", "")
     if city in city_spots and not any(s.lower() in spots_text for s in city_spots[city]):
