@@ -31,7 +31,7 @@ def load_session(session_id):
 def save_session(session_id, messages):
     """把会话历史写回Redis"""
     rdb.set(f"session:{session_id}", json.dumps(messages, ensure_ascii=False))
-
+    rdb.expire(f"session:{session_id}", 7 * 86400)      # 7天自动过期
 
 def load_brief(session_id):
     data = rdb.get(f"brief:{session_id}")
@@ -39,6 +39,7 @@ def load_brief(session_id):
 
 def save_brief(session_id, brief):
     rdb.set(f"brief:{session_id}", json.dumps(brief, ensure_ascii=False))
+    rdb.expire(f"brief:{session_id}", 7 * 86400)        # 同步过期
 
 def send_messages(messages, tools=None):
     response = client.chat.completions.create(
@@ -94,7 +95,9 @@ def generate_itinerary(args):
                 {"role": "system", "content": 
                 '''你是旅行景点专家。列出该城市最值得去的景点,严格按以下JSON格式输出,不要输出其他内容:
                 {"spots": [{"name": "景点名", "desc": "一句话说明", "hours": "建议时长", "tags": ["历史"/"自然"/"美食"...]}]}
-                '''},
+                '''},  
+                
+                # {"role": "system", "content": "你是旅行景点专家。列出该城市最值得去的景点,每个附一行说明和建议游玩时长。只输出列表。"},
                 {"role": "user", "content": f"{p.get('city')},玩{p.get('days',2)}天,偏好:{p.get('preference','不限')}"}
             ],
         )
@@ -124,6 +127,7 @@ def extract_brief(question, existing_brief=None) -> dict:
             只抽取用户明确提到的信息;没提到的字段填null;days填数字。'''
             },  
             
+            # {"role": "system", "content": "你是旅行景点专家。列出该城市最值得去的景点,每个附一行说明和建议游玩时长。只输出列表。"},
             {"role": "user", "content":question},
         ],
     )   
@@ -251,6 +255,9 @@ def run_trip_agent(question: str, brief: dict,session_id: str) -> str:
     messages.append(
     {"role": "user", "content": question})
     for j in range(MAX_ITERATIONS):
+        import json as _dj
+        open("/tmp/dbg_msgs.json", "w", encoding="utf-8").write(
+            _dj.dumps(messages, ensure_ascii=False, indent=1, default=str))
         message = send_messages(messages, tools=tools)
         if message.tool_calls:
             # 工具调用请求入档(标准dict格式,和server.py一致)
@@ -344,14 +351,18 @@ def compress_history(messages):
         f"[{m.get('role','?')}] {str(m.get('content',''))[:200]}"
         for m in old
     )
-    resp = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=[        
-            {"role": "system", "content": "你是对话摘要器。把对话历史压缩成要点摘要,保留:用户聊过的话题、提出的需求、做过的事。200字以内,只输出摘要。"},
-            {"role": "user", "content": old_text},
-        ],
-    )
-    summary = resp.choices[0].message.content
+    try:
+        resp = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {"role": "system", "content": "你是对话摘要器。把对话历史压缩成要点摘要,保留:用户聊过的话题、提出的需求、做过的事。200字以内,只输出摘要。"},
+                {"role": "user", "content": old_text},
+            ],
+        )
+        summary = resp.choices[0].message.content
+    except Exception as e:
+        print(f"⚠️ 历史压缩失败,本次跳过({e})")     # 提示但不断链
+        return                                      # 保留完整历史,下轮再试压缩
     messages[:] = [                           # 原地替换(保留引用!)
         {"role": "system", "content": f"此前对话摘要: {summary}"},
         *recent                  # 最近6条原样保留
