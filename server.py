@@ -232,21 +232,23 @@ def compress_history(messages):
     while messages and messages[0].get("role") in ("tool", "system") and \
           messages[0].get("role") == "tool":
         messages.pop(0)          # 开头是孤儿tool → 删
-    # 更通用:任何位置tool消息检查前一条是否为带tool_calls的assistant
+    # pending_tc版清洗: 同一assistant的多个tool结果全部保留(prev-only校验会误删第2+条)
     cleaned = []
+    pending_tc = 0          # 当前assistant组还欠几条tool结果
     for m in messages:
         if m.get("role") == "tool":
-            prev = cleaned[-1] if cleaned else None
-            if prev and prev.get("role") == "assistant" and prev.get("tool_calls"):
-                cleaned.append(m)          # 配对完整,保留
-            # 没配对 → 丢弃这条孤儿tool(它携带的信息已在后续回答中体现)
+            if pending_tc > 0:              # 本组还有欠账 → 保留
+                pending_tc -= 1
+                cleaned.append(m)
+            # 没欠账的tool = 真孤儿 → 丢弃
         else:
-            # assistant若带tool_calls,下一条必须是tool——若上一条cleaned的assistant
-            # 带tool_calls但这条不是tool,说明中间断了,把该assistant的tool_calls字段清空
+            # 欠账已还清的新消息 → 把上一assistant的tc字段摘掉(已全部响应)
             if cleaned and cleaned[-1].get("role") == "assistant" \
-               and cleaned[-1].get("tool_calls") and m.get("role") != "tool":
+               and cleaned[-1].get("tool_calls") and pending_tc == 0:
                 cleaned[-1] = {k: v for k, v in cleaned[-1].items() if k != "tool_calls"}
+            n_tc = len(m.get("tool_calls") or [])
             cleaned.append(m)
+            pending_tc = n_tc               # 新assistant开始记账
     messages[:] = cleaned                  # 原地替换
 
     old = messages[:-6]                       # 最老的部分

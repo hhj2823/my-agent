@@ -5,11 +5,13 @@ from openai import OpenAI
 import os, json
 from dotenv import load_dotenv
 load_dotenv()
-
+os.environ.pop('http_proxy', None)
+os.environ.pop('https_proxy', None)
 # 定义Brief结构(哪些字段必须有才算"信息齐")
 REQUIRED_FIELDS = ["destination", "days"]        # 必填:目的地+天数
 OPTIONAL_FIELDS = ["preference", "budget"]       # 选填:偏好/预算 
 
+HISTORY_LIMIT = 30
 
 import redis
 rdb = redis.Redis(host="localhost", port=6379, decode_responses=True)
@@ -92,9 +94,7 @@ def generate_itinerary(args):
                 {"role": "system", "content": 
                 '''你是旅行景点专家。列出该城市最值得去的景点,严格按以下JSON格式输出,不要输出其他内容:
                 {"spots": [{"name": "景点名", "desc": "一句话说明", "hours": "建议时长", "tags": ["历史"/"自然"/"美食"...]}]}
-                '''},  
-                
-                # {"role": "system", "content": "你是旅行景点专家。列出该城市最值得去的景点,每个附一行说明和建议游玩时长。只输出列表。"},
+                '''},
                 {"role": "user", "content": f"{p.get('city')},玩{p.get('days',2)}天,偏好:{p.get('preference','不限')}"}
             ],
         )
@@ -120,10 +120,10 @@ def extract_brief(question, existing_brief=None) -> dict:
             "days": "天数或null", 
             "preference": "偏好或null", 
             "budget": 预算或null}
-            规则:只抽取用户明确提到的信息;没提到的字段填null;days填数字。'''
+            规则:days填阿拉伯数字;中文数字要转换,如'两天'→2、'三天'→3、'一周'→7。
+            只抽取用户明确提到的信息;没提到的字段填null;days填数字。'''
             },  
             
-            # {"role": "system", "content": "你是旅行景点专家。列出该城市最值得去的景点,每个附一行说明和建议游玩时长。只输出列表。"},
             {"role": "user", "content":question},
         ],
     )   
@@ -232,6 +232,9 @@ def run_trip_agent(question: str, brief: dict,session_id: str) -> str:
                 + (f",偏好:{brief['preference']}" if brief.get("preference") else ""))
     
     messages = load_session(session_id)
+
+    compress_history(messages)  # 压缩历史对话
+    clean_orphan_tools(messages) 
     if not messages or messages[0].get("role") != "system":
         messages.insert(0,
             {"role": "system", "content": """你是旅行规划师。最终回答必须严格按以下markdown结构输出,基于工具提供的真实数据,不要编造景点:
@@ -280,6 +283,80 @@ def run_trip_agent(question: str, brief: dict,session_id: str) -> str:
             save_session(session_id, messages)
             return message.content
     return "已达最大迭代次数,未能完成回答"
+
+def clean_orphan_tools(messages):
+    """删除孤儿tool消息/摘除断链assistant的tool_calls —— 每次请求都执行"""
+    while messages and messages[0].get("role") == "tool":
+        messages.pop(0)
+    cleaned = []
+    pending_tc = 0          # 当前assistant组还欠几条tool结果
+    for m in messages:
+        if m.get("role") == "tool":
+            if pending_tc > 0:              # 本组还有欠账 → 保留
+                pending_tc -= 1
+                cleaned.append(m)
+            # 没欠账的tool = 真孤儿 → 丢弃
+        else:
+            # 欠账已还清的新消息 → 把上一assistant的tc字段摘掉(已全部响应)
+            if cleaned and cleaned[-1].get("role") == "assistant" \
+               and cleaned[-1].get("tool_calls") and pending_tc == 0:
+                cleaned[-1] = {k: v for k, v in cleaned[-1].items() if k != "tool_calls"}
+            n_tc = len(m.get("tool_calls") or [])
+            cleaned.append(m)
+            pending_tc = n_tc               # 新assistant开始记账
+    messages[:] = cleaned
+
+def compress_history(messages):
+    if len(messages) <= HISTORY_LIMIT:
+        return                                    # ← 提前返回,比包一整层缩进干净
+
+    while messages and messages[0].get("role") in ("tool", "system") and \
+          messages[0].get("role") == "tool":
+        messages.pop(0)          # 开头是孤儿tool → 删
+    # 更通用:任何位置tool消息检查前一条是否为带tool_calls的assistant
+    cleaned = []
+    pending_tc = 0          # 当前assistant组还欠几条tool结果
+    for m in messages:
+        if m.get("role") == "tool":
+            if pending_tc > 0:              # 本组还有欠账 → 保留
+                pending_tc -= 1
+                cleaned.append(m)
+            # 没欠账的tool = 真孤儿 → 丢弃
+        else:
+            # 还清了欠账的新消息 → 把上一assistant的tc字段摘掉(已全部响应)
+            if cleaned and cleaned[-1].get("role") == "assistant" \
+               and cleaned[-1].get("tool_calls") and pending_tc == 0:
+                cleaned[-1] = {k: v for k, v in cleaned[-1].items() if k != "tool_calls"}
+            n_tc = len(m.get("tool_calls") or [])
+            cleaned.append(m)
+            pending_tc = n_tc               # 新assistant开始记账
+    messages[:] = cleaned
+
+    # ── 切点v3: 切点永远是最后一个user消息 ──
+    last_user = max((i for i, m in enumerate(messages) if m["role"] == "user"),
+                    default=None)
+    if last_user is None or last_user < 6:   # 没有user,或保留区不足6条 → 放弃压缩
+        return
+    old = messages[:last_user]               # 切点=最后一个user之前
+    recent = messages[last_user:]            # user及其后全部保留
+    # 最后一个user之前的区域,天然以user开头、配对完整(因为是从user开始的完整轮次)
+    old_text = "\n".join(
+        f"[{m.get('role','?')}] {str(m.get('content',''))[:200]}"
+        for m in old
+    )
+    resp = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=[        
+            {"role": "system", "content": "你是对话摘要器。把对话历史压缩成要点摘要,保留:用户聊过的话题、提出的需求、做过的事。200字以内,只输出摘要。"},
+            {"role": "user", "content": old_text},
+        ],
+    )
+    summary = resp.choices[0].message.content
+    messages[:] = [                           # 原地替换(保留引用!)
+        {"role": "system", "content": f"此前对话摘要: {summary}"},
+        *recent                  # 最近6条原样保留
+    ]
+
 
 if __name__ == "__main__":
     brief = load_brief("cli_user")                       # ← brief提到循环外,跨轮保留
