@@ -10,6 +10,7 @@ load_dotenv()
 REQUIRED_FIELDS = ["destination", "days"]        # 必填:目的地+天数
 OPTIONAL_FIELDS = ["preference", "budget"]       # 选填:偏好/预算 
 
+
 import redis
 rdb = redis.Redis(host="localhost", port=6379, decode_responses=True)
 AMAP_KEY = os.getenv("AMAP_KEY")
@@ -112,8 +113,13 @@ def extract_brief(question, existing_brief=None) -> dict:
         model="deepseek-chat",
         messages=[
             {"role": "system", "content": 
-            '''你是信息抽取器。从用户输入中抽取旅行相关信息,严格按以下JSON格式输出,不要输出其他内容:
-            {"destination": "目的地城市或null", "days": "天数或null", "preference": "偏好或null", "budget": 预算或null}
+            '''你是信息抽取器。先判断用户意图:用户是否在请求"规划行程"或"查询旅行信息"?
+            严格按以下JSON格式输出,不要输出其他内容:
+            {"intent": "planning"或"query"或"chitchat",
+            "destination": "目的地城市或null", 
+            "days": "天数或null", 
+            "preference": "偏好或null", 
+            "budget": 预算或null}
             规则:只抽取用户明确提到的信息;没提到的字段填null;days填数字。'''
             },  
             
@@ -210,26 +216,35 @@ def run_trip_agent(question: str, brief: dict,session_id: str) -> str:
     MAX_ITERATIONS = 10
     # ── Planning Brief: 先抽取信息,缺关键项则反问 ──
     brief = extract_brief(question,brief)
+    intent = brief.get("intent", "planning")     # 抽不出来默认按planning(保守)
     save_brief(session_id, brief)
     missing = [f for f in REQUIRED_FIELDS if not brief.get(f)]
-    if missing:
+    if intent == "planning" and missing:         # ← 只有规划意图才反问
         need = "、".join({"destination": "目的地", "days": "天数"}[f] for f in missing)
-        return f"好的!为了帮你做规划,请告诉我:{need},以及你的偏好(历史/美食/自然)?"
+        return f"好的!为了帮你做规划,请告诉我:{need}..."
 
+    if intent == "chitchat":                     # 非旅行话题,直接闲聊回应(走原循环,不硬拦)
+        pass  # 让它自然走循环,模型自己看着办
     # ── 信息齐,把brief拼进需求,进入规划 ──
-    enriched = (f"目的地:{brief['destination']},玩{brief['days']}天"
+        # ── 信息齐或非规划类,进入对应流程 ──
+    if intent == "planning":
+            enriched = (f"目的地:{brief.get('destination','未定')},玩{brief.get('days','?')}天"
                 + (f",偏好:{brief['preference']}" if brief.get("preference") else ""))
     
     messages = load_session(session_id)
     if not messages or messages[0].get("role") != "system":
         messages.insert(0,
             {"role": "system", "content": """你是旅行规划师。最终回答必须严格按以下markdown结构输出,基于工具提供的真实数据,不要编造景点:
+            生成行程前,必须先调用 search_pois 工具查询目的地的真实景点(获取评分/地址/开放时间),禁止仅凭记忆列出景点。
+            ## Day 的数量必须严格等于用户要求的天数,不要把抵达日、返程日算作单独的游玩日。
             ## Day 1 (日期, 天气)
             - 上午: 景点名(时长) — 推荐理由
             - 下午: 景点名(时长) — 推荐理由
             ## Day 2 (同上格式)
             ## ⚠️ 提示
-            (天气/预约/交通注意事项)"""},)
+            (天气/预约/交通注意事项)
+            注意:必须使用"## Day 1"、"## Day 2"这样的markdown二级标题作为每天的开头,严格遵循此格式。
+            """},)
     messages.append(
     {"role": "user", "content": question})
     for j in range(MAX_ITERATIONS):

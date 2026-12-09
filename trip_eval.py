@@ -1,0 +1,71 @@
+"""旅行Agent专属评测器: 直测trip_agent函数,含行程结构规则校验"""
+import json, re, importlib
+import trip_agent
+importlib.reload(trip_agent)
+
+CASES_FILE = "trip_eval_set.json"
+
+def validate_full_plan(answer, case):
+    """行程结构规则校验(纯程序判断)"""
+    issues = []
+    days = case.get("days", 2)
+    found_days = re.findall(r"(?:##\s*Day\s*(\d+))|(?:第([一二三四五六七\d]+)天)", answer)
+    nums = [int(a or b) if a else {"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7}.get(b,0)
+        for a,b in found_days]
+    nums = [n for n in nums if n >= 1]
+    # 后面用 nums 替代 found_days 做数量/连续性判断:
+    if len(nums) != days:
+        issues.append(f"Day数量:{len(nums)},期望{days}")
+    if nums and nums != list(range(1, days+1)):
+        issues.append(f"Day序号异常:{nums}")
+    spots_text = answer.lower()
+    city_spots = {"南京": ["中山", "总统府", "夫子庙"], "成都": ["宽窄巷子", "熊猫", "武侯祠"],
+                  "北京": ["故宫", "长城", "天安门"], "杭州": ["西湖"], "西安": ["兵马俑", "回民街"]}
+    city = case.get("city", "")
+    if city in city_spots and not any(s.lower() in spots_text for s in city_spots[city]):
+        issues.append(f"{city}行程未见标志性景点")
+    return issues
+
+def run_eval():
+    import time as _t
+    stamp = str(int(_t.time()))          # 每次评测唯一前缀,防Redis历史污染
+    cases = json.load(open(CASES_FILE, encoding="utf-8"))
+    results, passed = [], 0
+    for i, case in enumerate(cases):
+        qtype = case.get("type", "full_plan")
+        answer = trip_agent.run_trip_agent(case["question"], {}, f"evaltrip_{stamp}_{i}")
+        ok, detail = True, []
+
+        if qtype == "full_plan":
+            issues = validate_full_plan(answer, case)
+            ok = not issues
+            detail = issues
+        elif qtype == "poi":
+            ok = bool(re.search(r"\d\.\d", answer)) or "评分" in answer
+        elif qtype == "clarify":
+            ok = ("目的地" in answer or "天数" in answer or "哪" in answer) and "Day 1" not in answer
+        elif qtype == "weather":
+            ok = "℃" in answer
+        elif qtype == "chitchat":
+            ok = "Day 1" not in answer
+        elif qtype == "boundary":
+            kw = case.get("expect_keywords_any", [])
+            ok = (not kw) or any(k in answer for k in kw)
+
+        passed += ok
+        results.append({"question": case["question"], "type": qtype,
+                        "pass": ok, "detail": detail, "answer": answer[:80]})
+        print(f"[{i+1}/{len(cases)}] {'✓' if ok else '✗ ' + ';'.join(detail)} {case['question'][:24]}")
+
+    print("\n===== 旅行Agent评测报告 =====")
+    print(f"通过率: {passed}/{len(cases)} = {passed/len(cases)*100:.0f}%")
+    by_type = {}
+    for r in results:
+        by_type.setdefault(r["type"], []).append(r["pass"])
+    for t, v in sorted(by_type.items()):
+        print(f"  {t}: {sum(v)}/{len(v)}")
+    json.dump(results, open("trip_eval_result.json", "w", encoding="utf-8"),
+              ensure_ascii=False, indent=2)
+
+if __name__ == "__main__":
+    run_eval()
