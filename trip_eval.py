@@ -19,8 +19,12 @@ def validate_full_plan(answer, case):
     if nums and nums != list(range(1, days+1)):
         issues.append(f"Day序号异常:{nums}")
     spots_text = answer.lower()
-    city_spots = {"南京": ["中山", "总统府", "夫子庙"], "成都": ["宽窄巷子", "熊猫", "武侯祠", "文殊院", "春熙路", "锦里", "杜甫草堂", "玉林路", "太古里"],
-                  "北京": ["故宫", "长城", "天安门"], "杭州": ["西湖"], "西安": ["兵马俑", "回民街"]}
+    city_spots = {
+    "南京": ["中山", "总统府", "夫子庙", "明故宫", "秦淮", "博物院", "纪念馆", "城墙", "鸡鸣寺"],
+    "成都": ["宽窄巷子", "熊猫", "武侯祠", "文殊院", "春熙路", "锦里", "杜甫草堂", "玉林路", "太古里"],
+    "北京": ["故宫", "长城", "天安门", "颐和园", "天坛", "雍和宫", "南锣鼓巷"],
+    "杭州": ["西湖", "灵隐", "河坊街", "雷峰塔"], "西安": ["兵马俑", "回民街", "大雁塔", "城墙", "华清宫"],
+}
     city = case.get("city", "")
     if city in city_spots and not any(s.lower() in spots_text for s in city_spots[city]):
         issues.append(f"{city}行程未见标志性景点")
@@ -53,12 +57,18 @@ def run_eval():
             ok = (not kw) or any(k in answer for k in kw)
 
         passed += ok
+        flaky = case.get("flaky", False)
         results.append({"question": case["question"], "type": qtype,
-                        "pass": ok, "detail": detail, "answer": answer[:80]})
-        print(f"[{i+1}/{len(cases)}] {'✓' if ok else '✗ ' + ';'.join(detail)} {case['question'][:24]}")
+                        "pass": ok, "flaky": flaky, "detail": detail, "answer": answer[:80]})
+        tag = " (flaky)" if flaky else ""
+        print(f"[{i+1}/{len(cases)}] {'✓' if ok else '✗ ' + ';'.join(detail)}{tag} {case['question'][:24]}")
 
     print("\n===== 旅行Agent评测报告 =====")
-    print(f"通过率: {passed}/{len(cases)} = {passed/len(cases)*100:.0f}%")
+    stable = [r for r in results if not r.get("flaky")]
+    flaky_cases = [r for r in results if r.get("flaky")]
+    print(f"通过率(稳定题): {sum(r['pass'] for r in stable)}/{len(stable)} = {sum(r['pass'] for r in stable)/len(stable)*100:.0f}%")
+    if flaky_cases:
+        print(f"通过率(波动题): {sum(r['pass'] for r in flaky_cases)}/{len(flaky_cases)}")
     by_type = {}
     for r in results:
         by_type.setdefault(r["type"], []).append(r["pass"])

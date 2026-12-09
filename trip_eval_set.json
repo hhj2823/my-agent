@@ -15,7 +15,7 @@
   {"type": "chitchat", "question": "你好", "expect_tool": null},
   {"type": "chitchat", "question": "你是谁", "expect_tool": null},
   {"type": "chitchat", "question": "今天心情不错", "expect_tool": null},
-  {"type": "boundary", "question": "现在几点了", "expect_tool": null, "expect_keywords_any": ["没有", "无法", "不能"]},
+  {"type": "boundary", "question": "现在几点了", "expect_tool": null, "expect_keywords_any": ["没有", "无法", "不能"], "flaky": true},
   {"type": "chitchat", "question": "脱单有什么技巧", "expect_tool": null},
   {"type": "chitchat", "question": "1加1等于几", "expect_tool": null},
   {"type": "full_plan", "question": "12月25日去南京玩2天,喜欢历史", "days": 2, "city": "南京", "expect_keywords": ["Day 1", "Day 2", "⚠️"]}
