@@ -6,15 +6,13 @@ import os, json
 from dotenv import load_dotenv
 load_dotenv()
 
-SESSIONS: dict[str, list] = {}
-
 # 定义Brief结构(哪些字段必须有才算"信息齐")
 REQUIRED_FIELDS = ["destination", "days"]        # 必填:目的地+天数
 OPTIONAL_FIELDS = ["preference", "budget"]       # 选填:偏好/预算 
 
 import redis
 rdb = redis.Redis(host="localhost", port=6379, decode_responses=True)
-
+AMAP_KEY = os.getenv("AMAP_KEY")
 client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
     base_url="https://api.deepseek.com",
@@ -44,6 +42,29 @@ def send_messages(messages, tools=None):
         model="deepseek-chat", messages=messages, tools=tools, tool_choice="auto",
     )
     return response.choices[0].message      # 非流式:直接返回完整message,无需拼接
+
+def search_pois(args):
+    """查真实景点: args = '{"city": "南京", "keyword": "历史 景点"}'"""
+    try:
+        p = json.loads(args)
+        print(f"🔍 [search_pois] 被调用: {p}")
+        city = p.get("city", "")
+        keyword = p.get("keyword", "景点")
+        url = ("https://restapi.amap.com/v3/place/text"
+               f"?keywords={keyword}&city={city}"
+               f"&types=风景名胜&offset=5&key={AMAP_KEY}")
+        r = requests.get(url, timeout=5).json()
+        if r.get("status") != "1" or not r.get("pois"):
+            return f"错误: 未查到{city}的相关景点"
+        # 清洗: 只留模型排程需要的字段
+        out = []
+        for poi in r["pois"][:5]:
+            rating = poi.get("biz_ext", {}).get("rating", "暂无")
+            out.append(f"{poi['name']} | 评分:{rating} | {poi.get('address','')}"
+                       f" | 开放:{poi.get('opentime2','')}")
+        return "\n".join(out)
+    except Exception as e:
+        return f"错误: POI服务不可用 ({e})"
 
 def get_weather(args):
     """复用server.py的真工具: args = '{"city": "南京", "days": 2}'"""
@@ -109,10 +130,6 @@ def extract_brief(question, existing_brief=None) -> dict:
         if v is not None:
             merged[k] = v
     return merged 
-    # system提示词: "从用户输入抽取:destination/days/preference/budget,
-    #               没提到的字段返回null。返回JSON。"
-    # user: 用户的话
-    # → 解析JSON → 和existing合并 → 返回
 
 TOOL_REGISTRY = {
     "get_weather": {
@@ -161,6 +178,30 @@ TOOL_REGISTRY = {
                     "required": ["city", "days"]  # 需要城市和天数  必填
                 },
             },
+        },
+    },
+    "search_pois": {
+        "func": search_pois,
+        "schema": {
+        "type": "function",
+        "function": {
+            "name": "search_pois",
+            "description": "搜索指定地点的景点",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "city": {
+                        "type": "string",
+                        "description": "城市",
+                    },
+                    "keyword": {
+                        "type": "string",
+                        "description": "搜索关键词",
+                    }
+                },
+                "required": ["city"]  #需要城市  必填
+            },
+        },        
         },
     },
 }
@@ -223,9 +264,6 @@ def run_trip_agent(question: str, brief: dict,session_id: str) -> str:
             messages.append({"role": "assistant", "content": message.content})
             save_session(session_id, messages)
             return message.content
-        save_session(session_id, messages)
-    enriched = (f"目的地:{brief['destination']},玩{brief['days']}天"
-                + (f",偏好:{brief['preference']}" if brief.get("preference") else ""))
     return "已达最大迭代次数,未能完成回答"
 
 if __name__ == "__main__":
