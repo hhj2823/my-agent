@@ -1,4 +1,4 @@
-"""旅行Agent v0.1: 一句话生成多日行程
+"""旅行Agent 生成多日行程
 流程: 解析需求 → 查目的地天气 → LLM生成景点池 → 按天排程 → 输出
 """
 from openai import OpenAI
@@ -6,12 +6,38 @@ import os, json
 from dotenv import load_dotenv
 load_dotenv()
 
+SESSIONS: dict[str, list] = {}
+
+# 定义Brief结构(哪些字段必须有才算"信息齐")
+REQUIRED_FIELDS = ["destination", "days"]        # 必填:目的地+天数
+OPTIONAL_FIELDS = ["preference", "budget"]       # 选填:偏好/预算 
+
+import redis
+rdb = redis.Redis(host="localhost", port=6379, decode_responses=True)
+
 client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
     base_url="https://api.deepseek.com",
 )
 
 import requests
+
+def load_session(session_id):
+    """从Redis读会话历史,读不到返回空列表"""
+    data = rdb.get(f"session:{session_id}")
+    return json.loads(data) if data else []
+
+def save_session(session_id, messages):
+    """把会话历史写回Redis"""
+    rdb.set(f"session:{session_id}", json.dumps(messages, ensure_ascii=False))
+
+
+def load_brief(session_id):
+    data = rdb.get(f"brief:{session_id}")
+    return json.loads(data) if data else {}
+
+def save_brief(session_id, brief):
+    rdb.set(f"brief:{session_id}", json.dumps(brief, ensure_ascii=False))
 
 def send_messages(messages, tools=None):
     response = client.chat.completions.create(
@@ -41,13 +67,52 @@ def generate_itinerary(args):
         resp = client.chat.completions.create(
             model="deepseek-chat",
             messages=[
-                {"role": "system", "content": "你是旅行景点专家。列出该城市最值得去的景点,每个附一行说明和建议游玩时长。只输出列表。"},
+                {"role": "system", "content": 
+                '''你是旅行景点专家。列出该城市最值得去的景点,严格按以下JSON格式输出,不要输出其他内容:
+                {"spots": [{"name": "景点名", "desc": "一句话说明", "hours": "建议时长", "tags": ["历史"/"自然"/"美食"...]}]}
+                '''},  
+                
+                # {"role": "system", "content": "你是旅行景点专家。列出该城市最值得去的景点,每个附一行说明和建议游玩时长。只输出列表。"},
                 {"role": "user", "content": f"{p.get('city')},玩{p.get('days',2)}天,偏好:{p.get('preference','不限')}"}
             ],
         )
-        return resp.choices[0].message.content
+        content = resp.choices[0].message.content
+        content = content.strip().removeprefix("```json").removesuffix("```").strip()
+        data = json.loads(content)
+        return json.dumps(data, ensure_ascii=False)
     except Exception as e:
         return f"错误: 景点生成失败 ({e})"
+
+# 用LLM从用户话里抽取字段(一次小调用)
+def extract_brief(question, existing_brief=None) -> dict:
+    """从用户的话里抽取旅行信息,合并到已有brief上,返回当前brief"""
+    existing = existing_brief or {}
+    resp = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=[
+            {"role": "system", "content": 
+            '''你是信息抽取器。从用户输入中抽取旅行相关信息,严格按以下JSON格式输出,不要输出其他内容:
+            {"destination": "目的地城市或null", "days": "天数或null", "preference": "偏好或null", "budget": 预算或null}
+            规则:只抽取用户明确提到的信息;没提到的字段填null;days填数字。'''
+            },  
+            
+            # {"role": "system", "content": "你是旅行景点专家。列出该城市最值得去的景点,每个附一行说明和建议游玩时长。只输出列表。"},
+            {"role": "user", "content":question},
+        ],
+    )   
+    content = resp.choices[0].message.content
+    content = content.strip().removeprefix("```json").removesuffix("```").strip()
+    extracted = json.loads(content)
+
+    merged = dict(existing)
+    for k, v in extracted.items():
+        if v is not None:
+            merged[k] = v
+    return merged 
+    # system提示词: "从用户输入抽取:destination/days/preference/budget,
+    #               没提到的字段返回null。返回JSON。"
+    # user: 用户的话
+    # → 解析JSON → 和existing合并 → 返回
 
 TOOL_REGISTRY = {
     "get_weather": {
@@ -100,11 +165,33 @@ TOOL_REGISTRY = {
     },
 }
 tools = [item["schema"] for item in TOOL_REGISTRY.values()]
-def run_trip_agent(question: str) -> str:
-    """和你的run_agent同构: 循环[调LLM→执行工具→回传]"""
-    ...  # 你从server.py的run_agent搬,工具分发逻辑原样复用
-    messages = [{"role": "user", "content": question}]
-    for j in range(10):
+def run_trip_agent(question: str, brief: dict,session_id: str) -> str:
+    MAX_ITERATIONS = 10
+    # ── Planning Brief: 先抽取信息,缺关键项则反问 ──
+    brief = extract_brief(question,brief)
+    save_brief(session_id, brief)
+    missing = [f for f in REQUIRED_FIELDS if not brief.get(f)]
+    if missing:
+        need = "、".join({"destination": "目的地", "days": "天数"}[f] for f in missing)
+        return f"好的!为了帮你做规划,请告诉我:{need},以及你的偏好(历史/美食/自然)?"
+
+    # ── 信息齐,把brief拼进需求,进入规划 ──
+    enriched = (f"目的地:{brief['destination']},玩{brief['days']}天"
+                + (f",偏好:{brief['preference']}" if brief.get("preference") else ""))
+    
+    messages = load_session(session_id)
+    if not messages or messages[0].get("role") != "system":
+        messages.insert(0,
+            {"role": "system", "content": """你是旅行规划师。最终回答必须严格按以下markdown结构输出,基于工具提供的真实数据,不要编造景点:
+            ## Day 1 (日期, 天气)
+            - 上午: 景点名(时长) — 推荐理由
+            - 下午: 景点名(时长) — 推荐理由
+            ## Day 2 (同上格式)
+            ## ⚠️ 提示
+            (天气/预约/交通注意事项)"""},)
+    messages.append(
+    {"role": "user", "content": question})
+    for j in range(MAX_ITERATIONS):
         message = send_messages(messages, tools=tools)
         if message.tool_calls:
             # 工具调用请求入档(标准dict格式,和server.py一致)
@@ -118,6 +205,7 @@ def run_trip_agent(question: str) -> str:
                     for tc in message.tool_calls
                 ],
             })
+    
             # 逐个执行工具
             for tool_call in message.tool_calls:
                 name = tool_call.function.name
@@ -131,9 +219,20 @@ def run_trip_agent(question: str) -> str:
                                  "content": tool_output})
             continue
         else:
+            #return message.content
+            messages.append({"role": "assistant", "content": message.content})
+            save_session(session_id, messages)
             return message.content
+        save_session(session_id, messages)
+    enriched = (f"目的地:{brief['destination']},玩{brief['days']}天"
+                + (f",偏好:{brief['preference']}" if brief.get("preference") else ""))
     return "已达最大迭代次数,未能完成回答"
 
 if __name__ == "__main__":
-    q = input("你的旅行计划: ")   # 例: 12月25日去南京玩2天,喜欢历史
-    print(run_trip_agent(q))
+    brief = load_brief("cli_user")                       # ← brief提到循环外,跨轮保留
+    print("旅行Agent v0.2 (输入'退出'结束)")
+    while True:
+        q = input("\n你的旅行计划: ").strip()
+        if not q or q in ("退出", "quit"):
+            break
+        print(run_trip_agent(q, brief,"cli_user"))    # ← brief传进去
