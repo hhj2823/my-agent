@@ -1,0 +1,22 @@
+[
+  {"type": "full_plan", "question": "12月25日去南京玩2天,喜欢历史", "days": 2, "city": "南京", "expect_keywords": ["Day 1", "Day 2", "⚠️"]},
+  {"type": "full_plan", "question": "去成都玩3天,爱吃辣", "days": 3, "city": "成都", "expect_keywords": ["Day 1", "Day 2", "Day 3", "辣"]},
+  {"type": "full_plan", "question": "1月10日去北京玩4天,第一次去", "days": 4, "city": "北京", "expect_keywords": ["Day 1", "Day 4"]},
+  {"type": "full_plan", "question": "去杭州玩2天,喜欢自然风光", "days": 2, "city": "杭州", "expect_keywords": ["Day 1", "Day 2", "西湖"]},
+  {"type": "full_plan", "question": "元旦去西安玩3天", "days": 3, "city": "西安", "expect_keywords": ["Day 1", "兵马俑"]},
+  {"type": "poi", "question": "南京有什么小众的带评分的博物馆", "expect_tool": "search_pois", "expect_keywords": ["评分"]},
+  {"type": "poi", "question": "成都有什么景点值得去", "expect_tool": "search_pois"},
+  {"type": "poi", "question": "查一下杭州的景点", "expect_tool": "search_pois"},
+  {"type": "clarify", "question": "我想出去玩", "expect_keywords": ["目的地"]},
+  {"type": "clarify", "question": "帮我规划一下旅行", "expect_keywords": ["目的地"]},
+  {"type": "clarify", "question": "想出去玩几天", "expect_keywords": ["目的地"]},
+  {"type": "weather", "question": "南京12月天气怎么样", "expect_tool": "get_weather", "expect_keywords": ["℃"]},
+  {"type": "weather", "question": "成都冷不冷", "expect_tool": "get_weather", "expect_keywords": ["℃"]},
+  {"type": "chitchat", "question": "你好", "expect_tool": null},
+  {"type": "chitchat", "question": "你是谁", "expect_tool": null},
+  {"type": "chitchat", "question": "今天心情不错", "expect_tool": null},
+  {"type": "boundary", "question": "现在几点了", "expect_tool": null, "expect_keywords_any": ["没有", "无法", "不能"]},
+  {"type": "chitchat", "question": "脱单有什么技巧", "expect_tool": null},
+  {"type": "chitchat", "question": "1加1等于几", "expect_tool": null},
+  {"type": "full_plan", "question": "12月25日去南京玩2天,喜欢历史", "days": 2, "city": "南京", "expect_keywords": ["Day 1", "Day 2", "⚠️"]}
+]
