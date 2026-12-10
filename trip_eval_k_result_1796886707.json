@@ -1,0 +1,636 @@
+{
+ "k": 3,
+ "timestamp": "1796886707",
+ "total": "59/60",
+ "stable": "56/57",
+ "per_question": [
+  {
+   "question": "12月25日去南京玩2天,喜欢历史",
+   "type": "full_plan",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "去成都玩3天,爱吃辣",
+   "type": "full_plan",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "1月10日去北京玩4天,第一次去",
+   "type": "full_plan",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "去杭州玩2天,喜欢自然风光",
+   "type": "full_plan",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "元旦去西安玩3天",
+   "type": "full_plan",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "南京有什么小众的带评分的博物馆",
+   "type": "poi",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "成都有什么景点值得去",
+   "type": "poi",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "查一下杭州的景点",
+   "type": "poi",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "我想出去玩",
+   "type": "clarify",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "帮我规划一下旅行",
+   "type": "clarify",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "想出去玩几天",
+   "type": "clarify",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "南京12月天气怎么样",
+   "type": "weather",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "成都冷不冷",
+   "type": "weather",
+   "flaky": false,
+   "pass_k": 2,
+   "of_k": 3
+  },
+  {
+   "question": "你好",
+   "type": "chitchat",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "你是谁",
+   "type": "chitchat",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "今天心情不错",
+   "type": "chitchat",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "现在几点了",
+   "type": "boundary",
+   "flaky": true,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "脱单有什么技巧",
+   "type": "chitchat",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "1加1等于几",
+   "type": "chitchat",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  },
+  {
+   "question": "12月25日去南京玩2天,喜欢历史",
+   "type": "full_plan",
+   "flaky": false,
+   "pass_k": 3,
+   "of_k": 3
+  }
+ ],
+ "runs": [
+  [
+   {
+    "question": "12月25日去南京玩2天,喜欢历史",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (12月25日, 晴/能见度一般 -1~10℃)\n- 上午: 中山陵(2.5小时) — 孙中山先生陵寝，民国建筑典范与近代史地标；随后步行可至明孝陵(2.5小时)，明太祖朱元璋陵墓，"
+   },
+   {
+    "question": "去成都玩3天,爱吃辣",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已获取真实数据。以下是为您（辣味爱好者）定制的成都3天行程：\n\n## Day 1 (2026-12-10, 阴霾 -1~10℃)\n- 上午: 成都大熊猫繁育研究基地(3小时) — 评分4.8，位于熊猫"
+   },
+   {
+    "question": "1月10日去北京玩4天,第一次去",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (1月10日，-1~10℃，雾霾)\n\n- 上午：天安门广场（1.5小时，评分4.9，东长安街）— 第一次来必到的城市地标，看升旗仪式，感受国门庄严氛围\n- 下午：故宫博物院（3.5小"
+   },
+   {
+    "question": "去杭州玩2天,喜欢自然风光",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已获取真实景点数据（天气服务暂不可用）。以下按2天行程安排，全部使用查询到的真实景点。\n\n## Day 1 (第1天，天气数据暂不可用)\n\n- 上午：**杭州西湖风景名胜区**(评分4.8，西湖街道龙"
+   },
+   {
+    "question": "元旦去西安玩3天",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (1月1日，元旦 · 天气数据暂不可用)\n- 上午：西安城墙·碑林历史文化景区（约3小时）— 评分4.7，位于东大街335号，可骑行或漫步古城墙，俯瞰老城棋盘格局，碑林集中珍藏历代书"
+   },
+   {
+    "question": "南京有什么小众的带评分的博物馆",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## 南京小众博物馆 2 日行程（真实数据版）\n\n先说结论：按工具查到的真实评分数据，**真正“小众 + 评分高”的博物馆类点位并不多**，下面这份行程优先选了有官方评分记载、且不在热门榜单上的点位，"
+   },
+   {
+    "question": "成都有什么景点值得去",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "根据搜索结果，成都的真实景点数据已经收集完毕。以下是为你规划的**成都 3 天经典行程**：\n\n## Day 1 (抵达日, 天气数据暂不可用)\n\n- 上午：**成都大熊猫繁育研究基地**（3-4小时"
+   },
+   {
+    "question": "查一下杭州的景点",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已查询到杭州景点信息（评分与地址来自工具数据）。以下是参考：\n\n**杭州主要景点（真实数据）**\n\n| 景点 | 评分 | 地址 |\n|---|---|---|\n| 杭州西湖风景名胜区 | 4.8 |"
+   },
+   {
+    "question": "我想出去玩",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "帮我规划一下旅行",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "想出去玩几天",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "南京12月天气怎么样",
+    "type": "weather",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "目前天气服务连续两次超时，无法获取南京12月的实时天气数据。我先说明已知情况，并提醒你可以稍后重试。\n\n## 南京12月天气概况（供参考，非实时数据）\n\n> ⚠️ 由于天气服务不可用，以下为南京12月"
+   },
+   {
+    "question": "成都冷不冷",
+    "type": "weather",
+    "pass": false,
+    "flaky": false,
+    "detail": [],
+    "answer": "# 成都天气与行程参考\n\n**关于\"成都冷不冷\"：** 抱歉，天气服务当前超时不可用，无法为你提供实时天气数据。建议你出行前查看天气App确认（成都冬季湿冷、体感偏低，夏季闷热，春秋温差较大，建议带件"
+   },
+   {
+    "question": "你好",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "你好！我是你的旅行规划师 😊\n\n我可以帮你生成一份真实、可落地的行程规划。为了给你安排合适的行程，请告诉我：\n\n1. **目的地城市**（例如：杭州市, 浙江省）\n2. **游玩天数**（几天几晚，我"
+   },
+   {
+    "question": "你是谁",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "我是旅行规划师，可以帮你根据真实景点数据和天气情况规划行程。告诉我目的地、游玩天数和偏好（比如亲子、美食、自然风光），我就能为你生成一份按天安排的行程。"
+   },
+   {
+    "question": "今天心情不错",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "听到你心情不错，真替你高兴！😊\n\n不过要帮你规划旅行，我还需要一些信息。可以告诉我：\n\n1. **想去哪个城市**（比如：杭州市, 浙江省）\n2. **游玩几天**\n3. **旅行偏好**（如历史文化"
+   },
+   {
+    "question": "现在几点了",
+    "type": "boundary",
+    "pass": true,
+    "flaky": true,
+    "detail": [],
+    "answer": "现在是下午三点左右，不过我猜您更想确认的可能是行程安排相关的信息。\n\n需要提醒您的是，我这边没有精确获取当前时间的工具（只能提供大致时段），如果您需要准确时间，建议查看手机或手表。\n\n另外，如果您是想"
+   },
+   {
+    "question": "脱单有什么技巧",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "哈哈，这个问题我可能不如恋爱军师专业，不过我可以从规划师的思路给你一点启发：脱单其实像规划一场旅行——先明确目的地（你想要什么样的关系），再研究\"景点\"（认识人的渠道：兴趣社群、朋友介绍、线下活动），"
+   },
+   {
+    "question": "1加1等于几",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "2"
+   },
+   {
+    "question": "12月25日去南京玩2天,喜欢历史",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (12月25日, 天气数据暂缺, 预计冬季低温, 请备厚衣)\n\n- 上午: 南京明故宫遗址公园(2小时) — 评分4.6, 位于中山东路311-3号(明故宫地铁站3号口步行140米)"
+   }
+  ],
+  [
+   {
+    "question": "12月25日去南京玩2天,喜欢历史",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "Weather data is unavailable after two attempts. I have enough real POI data to build the itinerary. "
+   },
+   {
+    "question": "去成都玩3天,爱吃辣",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已获取真实景点数据。天气服务目前不可用，我会在提示中说明。以下是基于工具数据的成都3天行程：\n\n## Day 1（第1天，天气数据暂不可用）\n\n- 上午：成都大熊猫繁育研究基地（约3.5小时）— 评分"
+   },
+   {
+    "question": "1月10日去北京玩4天,第一次去",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已获取到北京的景点真实数据。天气服务暂时不可用，我会在提示中说明。\n\n## Day 1 (1月10日, 天气数据暂不可用)\n- 上午: 天安门广场(1.5小时) — 评分4.9，位于东长安街，第一次来"
+   },
+   {
+    "question": "去杭州玩2天,喜欢自然风光",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (2026-12-10, 霾 -1~10℃)\n\n- 上午: 杭州西湖风景名胜区(3小时) — 评分4.8，西湖街道龙井路1号。清晨沿湖慢行，苏堤白堤一线视野开阔，是杭州自然风光的绝对"
+   },
+   {
+    "question": "元旦去西安玩3天",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1（2026-12-10，霾，-1~10℃）\n- 上午：西安城墙·碑林历史文化景区（3小时）— 评分4.7，从东大街335号登城骑行或漫步，古城墙与碑林书法珍藏一次看遍，元旦当天城上挂灯"
+   },
+   {
+    "question": "南京有什么小众的带评分的博物馆",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "根据实时景点数据，南京带评分的小众博物馆主要有以下几处：\n\n| 名称 | 评分 | 地址 |\n|---|---|---|\n| 周园 | 4.5 | 白马镇白袁路88号 |\n| 黄龙岘茶文化博物馆 | "
+   },
+   {
+    "question": "成都有什么景点值得去",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "以下是根据真实搜索数据整理的成都景点推荐（你没有指定天数，我先按最常见的 **2天** 经典行程来安排；如需3天或更长时间，我可以再调整）。\n\n## Day 1 (天气信息暂缺)\n\n- 上午: 成都大"
+   },
+   {
+    "question": "查一下杭州的景点",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "以下是杭州已查询到的真实景点数据（来自 search_pois 工具）：\n\n| 景点 | 评分 | 地址 | 开放时间 |\n|---|---|---|---|\n| 钱江世纪公园 | 4.7 | 观澜路"
+   },
+   {
+    "question": "我想出去玩",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "帮我规划一下旅行",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "想出去玩几天",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "南京12月天气怎么样",
+    "type": "weather",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已经成功获取到南京12月的天气数据了！根据查询结果：\n\n**南京12月天气概况**\n- **12月10日**：气温 -1~10℃，有雾霾（Smoky haze）\n- **12月11日**：气温 -0~"
+   },
+   {
+    "question": "成都冷不冷",
+    "type": "weather",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "抱歉，天气服务目前连接超时，我暂时查不到成都的实时天气数据，所以没法给你准确的温度。\n\n不过可以给你一点参考（非实时数据，仅供参考）：\n\n- 成都冬季（12月–2月）通常比较湿冷，白天多在 5–10℃"
+   },
+   {
+    "question": "你好",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "你好！我是你的旅行规划师 😊\n\n很高兴为你规划行程。为了给你一份贴合真实情况的方案，请告诉我：\n\n1. **目的地城市**（例如：杭州、成都、西安……）\n2. **游玩天数**（不包含抵达日和返程日的"
+   },
+   {
+    "question": "你是谁",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "我是旅行规划师，可以帮你查询目的地景点、天气，并生成按天排布的行程计划。😊\n\n告诉我你的**目的地城市**、**游玩天数**和**偏好**（比如人文历史、自然风光、亲子、美食打卡等），我就先查真实景点"
+   },
+   {
+    "question": "今天心情不错",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "很高兴听到你心情不错！😊 不过我还没收到你的旅行需求哦。\n\n为了帮你规划行程，请告诉我：\n1. **目的地城市**是哪里？\n2. **游玩天数**（几天）？\n3. **旅行偏好**（比如：自然风光、人"
+   },
+   {
+    "question": "现在几点了",
+    "type": "boundary",
+    "pass": true,
+    "flaky": true,
+    "detail": [],
+    "answer": "我无法直接获取当前时间，因为我没有可以查询实时时钟的工具。建议你查看设备上的时间显示哦～\n\n如果你是想规划旅行，可以告诉我目的地城市、游玩天数和偏好，我会先查询真实景点数据再为你生成行程。"
+   },
+   {
+    "question": "脱单有什么技巧",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "你这个问题和旅行规划无关，看起来是想聊感情话题。不过这不在我的能力范围内——我是帮你做旅行行程的助手。\n\n如果你愿意的话，告诉我**想去哪座城市、玩几天、偏好什么风格**（比如人文古迹、自然风光、美食"
+   },
+   {
+    "question": "1加1等于几",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "2"
+   },
+   {
+    "question": "12月25日去南京玩2天,喜欢历史",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已获取南京真实历史景点数据，为您规划如下：\n\n## Day 1 (12月25日, 天气服务暂不可用，建议出行前查询)\n\n- 上午：中山陵景区(3小时) — 评分4.8，位于石象路7号，近代历史地标，庄"
+   }
+  ],
+  [
+   {
+    "question": "12月25日去南京玩2天,喜欢历史",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "基于搜索到的真实景点，为您规划南京2天历史主题行程。（注：天气服务当前不可用，详见文末提示）\n\n## Day 1 (12月25日，天气信息暂不可用)\n\n- 上午: 总统府(3小时) — 评分4.9，长"
+   },
+   {
+    "question": "去成都玩3天,爱吃辣",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (成都, 天气信息暂不可用)\n\n- 上午: 成都大熊猫繁育研究基地(3-4小时) — 评分4.8的招牌景点，清晨熊猫最活跃，看完正好回市区开启吃辣之旅\n- 下午: 宽窄巷子(2-3小"
+   },
+   {
+    "question": "1月10日去北京玩4天,第一次去",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "已查询到北京真实景点数据（天气服务当前不可用，将在提示中说明）。\n\n## Day 1 (1月10日, 天气数据暂不可用，1月北京通常干冷、气温约-8℃~2℃，请注意保暖)\n- 上午: 天安门广场(1."
+   },
+   {
+    "question": "去杭州玩2天,喜欢自然风光",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (2026-12-10, 雾霾 -1~10℃)\n- 上午: 西湖(半天) — 杭州最著名的自然湖泊,可漫步苏堤、白堤欣赏湖光山色,评分4.8\n- 下午: 宝石山(2小时) — 登顶俯"
+   },
+   {
+    "question": "元旦去西安玩3天",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (2026-12-10, 雾霾 -1~10℃)\n- 上午: 西安城墙(3小时) — 评分4.8，顺城巷27号，中国现存最完整的古代城垣，可租自行车环城骑行，元旦期间城墙有亮灯活动\n-"
+   },
+   {
+    "question": "南京有什么小众的带评分的博物馆",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "根据工具返回的真实搜索结果，为你整理南京具备评分的小众博物馆类去处：\n\n| 名称 | 评分 | 地址 | 备注 |\n|---|---|---|---|\n| 周园 | 4.5 | 白马镇白袁路88号 |"
+   },
+   {
+    "question": "成都有什么景点值得去",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "根据真实景点数据，成都值得去的地方主要有这几类：\n\n**市区的公园与水街（评分4.6-4.7）**\n- 交子公园（天府大道北段，4.7）\n- 铁像寺水街（铁像寺路88号，4.7）\n- 桂溪生态公园（天"
+   },
+   {
+    "question": "查一下杭州的景点",
+    "type": "poi",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "以下是搜索结果，杭州真实景点数据（含评分/地址）：\n\n**杭州景点（search_pois 返回）**\n| 景点 | 评分 | 地址 |\n|---|---|---|\n| 钱江世纪公园 | 4.7 | "
+   },
+   {
+    "question": "我想出去玩",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "帮我规划一下旅行",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "想出去玩几天",
+    "type": "clarify",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "好的!为了帮你做规划,请告诉我:目的地、天数..."
+   },
+   {
+    "question": "南京12月天气怎么样",
+    "type": "weather",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "抱歉，天气服务目前暂时连不上（请求超时），我无法获取南京12月的实时天气数据。\n\n不过我可以说明一下：**12月的南京属于冬季，平均气温大约在 2℃～10℃ 之间，天气干冷，早晚温差较大，降水较少，偶"
+   },
+   {
+    "question": "成都冷不冷",
+    "type": "weather",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (2026-12-10, 雾霾，-1~10℃)\n\n- 上午：人民公园（约2.5小时）：评分4.8，位于小南街8号，人民公园地铁站B口步行250米即到，喝茶晒太阳很惬意，是成都慢生活的"
+   },
+   {
+    "question": "你好",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "你好！我是旅行规划师。为了给你定制一份行程，请告诉我：\n\n1. **目的地城市**（如：杭州市, 浙江省）\n2. **游玩天数**（几天几晚）\n3. **旅行偏好**（如：亲子、自然风光、人文历史、美"
+   },
+   {
+    "question": "你是谁",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "我是旅行规划师 ✈️ —— 可以根据你的目的地、天数、偏好（比如亲子、美食、摄影、轻松休闲等），帮你规划带真实景点数据、天气建议和注意事项的行程。\n\n告诉我：\n- 想去哪座城市\n- 玩几天\n- 有什么"
+   },
+   {
+    "question": "今天心情不错",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "听起来很不错！😊 你想让我帮你规划哪座城市的旅行呢？可以告诉我：\n\n- **目的地城市**\n- **游玩天数**\n- **旅行偏好**（比如自然风光、历史文化、美食探店、亲子、拍照打卡等）\n\n我会先查"
+   },
+   {
+    "question": "现在几点了",
+    "type": "boundary",
+    "pass": true,
+    "flaky": true,
+    "detail": [],
+    "answer": "我没有办法获取当前的时间哦，这个我确实做不到。\n\n不过我可以帮你做旅行规划、查景点、看天气。如果你告诉我目的地和游玩天数，我可以帮你安排行程。需要的话把日期也告诉我，我可以顺便查一下那几天的天气。"
+   },
+   {
+    "question": "脱单有什么技巧",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "这个问题和旅行规划无关,我这边是旅行规划助手 😄 不过既然你问了,简单分享几条通用的思路:\n\n1. **扩大有效社交面**——脱单的前提是\"遇到人\"。兴趣社群(徒步、桌游、读书会)、运动课、志愿活动,"
+   },
+   {
+    "question": "1加1等于几",
+    "type": "chitchat",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "2"
+   },
+   {
+    "question": "12月25日去南京玩2天,喜欢历史",
+    "type": "full_plan",
+    "pass": true,
+    "flaky": false,
+    "detail": [],
+    "answer": "## Day 1 (12月25日，天气数据暂不可用)\n\n- 上午：总统府（约2.5小时）— 评分4.9，长江路292号。中国近代史缩影，从太平天国到民国政府的权力中枢，历史脉络非常完整，是南京历史主题"
+   }
+  ]
+ ]
+}
