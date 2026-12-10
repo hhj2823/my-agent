@@ -353,6 +353,11 @@ def compress_history(messages):
         return
     old = messages[:last_user]               # 切点=最后一个user之前
     recent = messages[last_user:]            # user及其后全部保留
+    # 位置0的system(旅行规划师提示词)不参与摘要,原样保留——
+    # 它是行为约束不是对话内容,压进摘要会让格式要求随摘要漂移
+    sys_prompt = old[0] if old and old[0].get("role") == "system" else None
+    if sys_prompt is not None:
+        old = old[1:]
     # 最后一个user之前的区域,天然以user开头、配对完整(因为是从user开始的完整轮次)
     old_text = "\n".join(
         f"[{m.get('role','?')}] {str(m.get('content',''))[:200]}"
@@ -370,10 +375,12 @@ def compress_history(messages):
     except Exception as e:
         print(f"⚠️ 历史压缩失败,本次跳过({e})")     # 提示但不断链
         return                                      # 保留完整历史,下轮再试压缩
-    messages[:] = [                           # 原地替换(保留引用!)
+    compressed = [                          # 摘要作为第二条system,跟在提示词后
         {"role": "system", "content": f"此前对话摘要: {summary}"},
-        *recent                  # 最近6条原样保留
     ]
+    if sys_prompt is not None:
+        compressed.insert(0, sys_prompt)
+    messages[:] = compressed + [*recent]    # 原地替换(保留引用!)
 
 
 if __name__ == "__main__":

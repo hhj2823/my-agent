@@ -187,14 +187,15 @@ class TestCompressHistory:
         assert msgs == before
 
     def test_over_limit_compresses(self, monkeypatch):
-        """>30条触发摘要,替换为[system摘要 + 最后一个user起的recent]"""
+        """>30条触发摘要,替换为[规划师提示词, system摘要, recent...]"""
         patch_llm(monkeypatch, "用户聊了南京和成都的行程规划。")
         msgs = self._long_history(16)             # 33条
         trip_agent.compress_history(msgs)
         assert msgs[0]["role"] == "system"
-        assert "此前对话摘要" in msgs[0]["content"]
-        assert "南京和成都" in msgs[0]["content"]  # 摘要内容来自LLM替身
-        assert len(msgs) == 3                     # 摘要1条 + recent2条
+        assert "旅行规划师" in msgs[0]["content"]   # 提示词保住(位置0)
+        assert "此前对话摘要" in msgs[1]["content"]  # 摘要紧随(位置1)
+        assert "南京和成都" in msgs[1]["content"]   # 摘要内容来自LLM替身
+        assert len(msgs) == 4                     # 提示词1 + 摘要1 + recent2条
         assert msgs[-1]["content"] == "回答15"    # recent原样保留
 
     def test_summary_failure_keeps_history(self, monkeypatch):
@@ -242,17 +243,32 @@ class TestCompressHistory:
         trip_agent.compress_history(msgs)
         assert msgs == before
 
-    def test_system_prompt_replaced_by_summary(self, monkeypatch):
-        """⚠️ 现状记录(潜在问题,是否要改由lby决定):
-        压缩后 messages[0] 变成摘要system,原规划师system提示词被顶掉;
-        run_trip_agent 里的补插条件是 messages[0]不是system 才插,
-        因此压缩一次后规划师提示词永久丢失,只靠摘要文字。
-        此测试锁定现状,改行为时同步改这里"""
+    def test_system_prompt_survives_compression(self, monkeypatch):
+        """规划师system提示词在压缩后必须保留(位置0),
+        摘要作为第二条system跟在它后面——
+        修复前:提示词被摘要顶掉,行程格式约束随对话历史一起丢失"""
         patch_llm(monkeypatch, "摘要内容。")
         msgs = self._long_history(16)
         trip_agent.compress_history(msgs)
-        assert "旅行规划师" not in msgs[0]["content"], \
-            "现状: 原system提示词不在压缩结果里(被摘要替换)"
+        assert msgs[0]["role"] == "system"
+        assert "旅行规划师" in msgs[0]["content"], \
+            "原规划师提示词必须保留在位置0"
+        assert msgs[1]["role"] == "system" and "此前对话摘要" in msgs[1]["content"], \
+            "摘要作为第二条system紧随其后"
+
+    def test_summary_input_excludes_prompt(self, monkeypatch):
+        """提示词不进摘要输入(它是行为约束,不是对话内容)"""
+        captured = {}
+
+        def spy(**kwargs):
+            captured["text"] = kwargs["messages"][1]["content"]
+            return FakeResp("摘要。")
+
+        monkeypatch.setattr(trip_agent.client.chat.completions, "create", spy)
+        msgs = self._long_history(16)
+        trip_agent.compress_history(msgs)
+        assert "旅行规划师" not in captured["text"], \
+            "system提示词不应出现在发给摘要器的文本里"
 
 
 # ══════════════ validate_full_plan (trip_eval.py) ══════════════
