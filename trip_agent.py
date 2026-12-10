@@ -117,11 +117,15 @@ def extract_brief(question, existing_brief=None) -> dict:
         messages=[
             {"role": "system", "content": 
             '''你是信息抽取器。先判断用户意图:用户是否在请求"规划行程"或"查询旅行信息"?
+            意图判断规则:
+            - planning: 用户表达了旅行意愿(如"想去玩""帮我规划""去XX玩")——即使没说具体目的地也算
+            - query: 只查询旅行相关信息(天气/某类景点),不要求生成完整行程
+            - chitchat: 与旅行无关的闲聊
             严格按以下JSON格式输出,不要输出其他内容:
             {"intent": "planning"或"query"或"chitchat",
-            "destination": "目的地城市或null", 
-            "days": "天数或null", 
-            "preference": "偏好或null", 
+            "destination": "目的地城市或null",
+            "days": 天数或null,
+            "preference": "偏好或null",
             "budget": 预算或null}
             规则:days填阿拉伯数字;中文数字要转换,如'两天'→2、'三天'→3、'一周'→7。
             只抽取用户明确提到的信息;没提到的字段填null;days填数字。'''
@@ -279,7 +283,10 @@ def run_trip_agent(question: str, brief: dict,session_id: str) -> str:
                 if tool_func is None:
                     tool_output = f"错误: 工具 {name} 不存在"
                 else:
-                    tool_output = tool_func(tool_call.function.arguments)
+                    try:
+                        tool_output = tool_func(tool_call.function.arguments)
+                    except Exception as e:
+                        tool_output = f"错误: 工具执行异常 ({e})"
                 messages.append({"role": "tool",
                                  "tool_call_id": tool_call.id,
                                  "content": tool_output})
